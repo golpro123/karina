@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Доброе утро</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Marck+Script&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;overflow:hidden;background:#14050f}
+body{font-family:'Cormorant Garamond',Georgia,serif;color:#fff2f5;-webkit-tap-highlight-color:transparent}
+.screen{position:fixed;inset:0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:13px;padding:calc(20px + env(safe-area-inset-top,0px)) 24px calc(30px + env(safe-area-inset-bottom,0px));text-align:center;overflow:hidden auto;background:radial-gradient(120% 80% at 50% 30%,#5b1742,#14050f 75%);opacity:0;transform:scale(1.05);filter:blur(12px);transition:opacity .9s,transform .9s,filter .9s}
+.screen.on{opacity:1;transform:none;filter:none}
+.photo,.shade,.flora{position:absolute;inset:0;pointer-events:none}
+.photo{background:center 30%/cover;animation:zoom 12s ease-out both}
+@keyframes zoom{from{transform:scale(1.12)}}
+.shade{background:linear-gradient(#14050f00 52%,#14050ff2 88%)}
+.dim .shade{background:#14050fa6}
+.screen>:not(.photo,.shade,.flora){position:relative}
+.end{justify-content:flex-end}
+.top{justify-content:flex-start;padding-top:14vh}
+.fin{justify-content:flex-start}
+h1{margin:0;font:400 44px/1.2 'Marck Script',cursive;text-shadow:0 2px 18px #000}
+h2{margin:0 0 8px;font:italic 600 32px/1.25 'Cormorant Garamond',Georgia,serif;text-shadow:0 2px 14px #000}
+p{margin:0;font-size:22px;line-height:1.35;text-shadow:0 1px 10px #000}
+button{width:100%;max-width:340px;flex:none;padding:15px 18px;border-radius:18px;border:1px solid #ffc2d466;background:#2a0b1f99;color:#fff2f5;font:italic 600 21px 'Cormorant Garamond',Georgia,serif;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .2s,background .3s}
+button:active{transform:scale(.96)}
+.main{border:0;background:linear-gradient(135deg,#ff5d8f,#c2185b);animation:glow 2.2s infinite}
+@keyframes glow{0%,100%{box-shadow:0 8px 24px #ff4d8555}50%{box-shadow:0 8px 46px #ff4d85cc}}
+.picked{background:#e0447a;border-color:#fff}
+.note{font-size:16px;opacity:.75}
+textarea{width:100%;max-width:340px;height:130px;flex:none;box-sizing:border-box;padding:16px;border-radius:20px;border:1px solid #ffc2d488;background:#14050fcc;color:#fff;font:600 20px 'Cormorant Garamond',Georgia,serif;resize:none;outline:none}
+.pop{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:28px;background:#14050fbb;animation:fade .4s both}
+.pop div{width:100%;max-width:320px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:22px;padding:32px 22px 24px;border-radius:30px;background:linear-gradient(160deg,#fff8f6,#ffd9e6);color:#6d1438;font:29px/1.4 'Marck Script',cursive;box-shadow:0 0 70px #ff7aa877;animation:rise .6s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(70px) scale(.6)}}
+.fx{position:fixed;z-index:6;pointer-events:none;animation:up 2.6s ease-out both}
+@keyframes up{to{transform:translateY(-65vh) rotate(35deg);opacity:0}}
+.petal{position:fixed;top:-20px;z-index:4;width:11px;height:15px;border-radius:80% 0;background:#ff9dbb;opacity:.5;pointer-events:none;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(70px,112vh) rotate(540deg)}}
+.flora{overflow:hidden}
+.flora svg{position:absolute;opacity:.9;filter:drop-shadow(0 4px 12px #0008);animation:sway 5s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-14deg)}to{transform:rotate(16deg) scale(1.08)}}
+.heart{font-size:120px;animation:beat 1.3s infinite}
+@keyframes beat{15%{transform:scale(1.22)}30%{transform:scale(1)}45%{transform:scale(1.14)}60%{transform:scale(1)}}
+.flower{width:100%;max-width:320px;height:42vh;flex:none;overflow:visible;filter:drop-shadow(0 0 22px #ff6f9c66)}
+.stem{fill:none;stroke:#5fae6b;stroke-width:6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+.on .stem{animation:draw 2.2s .6s ease-in-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.grow{transform:scale(0)}
+.on .grow{animation:grow 1.3s cubic-bezier(.2,1.3,.4,1) forwards}
+@keyframes grow{from{transform:scale(0) rotate(-45deg)}to{transform:scale(1)}}
+.late{opacity:0}
+.on .late{animation:show 1.5s forwards}
+@keyframes show{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<script>
+// Сюда вставь ссылку из Google (заканчивается на /exec)
+const SEND_URL = "";
+
+const tg = window.Telegram && Telegram.WebApp;
+try { tg.ready(); tg.expand(); tg.setHeaderColor("#14050f"); tg.setBackgroundColor("#14050f"); tg.disableVerticalSwipes(); } catch (e) {}
+const buzz = () => { try { tg.HapticFeedback.impactOccurred("light"); } catch (e) {} };
+[1,2,3,4,5].forEach(n => new Image().src = n + ".jpg");
+
+function send(q, a) {
+  if (SEND_URL) fetch(SEND_URL, { method: "POST", mode: "no-cors", keepalive: true, body: JSON.stringify({ q, a }) }).catch(() => {});
+}
+
+let cur;
+function show(html, { photo, cls = "" } = {}) {
+  const s = document.createElement("section");
+  s.className = "screen " + cls; s.innerHTML = html;
+  if (photo) {
+    const im = new Image();
+    im.onload = () => s.insertAdjacentHTML("afterbegin", `<div class="photo" style="background-image:url(${photo})"></div><div class="shade"></div>`);
+    im.src = photo;
+  }
+  document.body.append(s);
+  const old = cur; cur = s;
+  setTimeout(() => {
+    s.classList.add("on");
+    if (old) { old.classList.remove("on"); old.style.pointerEvents = "none"; setTimeout(() => old.remove(), 900); }
+  }, 60);
+  return s;
+}
+
+function hearts(n) {
+  for (let i = 0; i < n; i++) {
+    const h = document.createElement("span");
+    h.className = "fx"; h.textContent = ["❤️","💕","🌸"][i % 3];
+    h.style.cssText = `left:${Math.random()*92}%;top:${75+Math.random()*25}%;font-size:${18+Math.random()*22}px;animation-delay:${Math.random()*.5}s`;
+    document.body.append(h);
+    setTimeout(() => h.remove(), 3200);
+  }
+}
+
+function pop(text, next) {
+  const p = document.createElement("div");
+  p.className = "pop";
+  p.innerHTML = `<div>${text}<button class="main">Продолжить</button></div>`;
+  document.body.append(p);
+  p.querySelector("button").onclick = () => { buzz(); p.remove(); next(); };
+}
+
+function ask(q, opts, done, { photo, extra = "" } = {}) {
+  const s = show(extra + `<h2>${q}</h2>` + opts.map(o => `<button>${o}</button>`).join("") + `<p class="note">Твои ответы придут мне 💌</p>`, { photo, cls: "dim" });
+  let picked = false;
+  s.querySelectorAll("button").forEach((b, n) => b.onclick = () => {
+    if (picked) return;
+    picked = true; b.classList.add("picked"); buzz(); hearts(9); send(q, opts[n]);
+    setTimeout(() => done(n), 800);
+  });
+}
+
+function write(q, photo, done) {
+  const s = show(`<h2>${q}</h2><textarea maxlength="1500" placeholder="Напиши здесь…"></textarea><button class="main">Отправить</button><p class="note">Ответ придёт мне 💌</p>`, { photo, cls: "dim top" });
+  const t = s.querySelector("textarea");
+  let sent = false;
+  s.querySelector("button").onclick = () => {
+    const v = t.value.trim();
+    if (!v) return t.focus();
+    if (sent) return;
+    sent = true; t.blur(); buzz(); hearts(10); send(q, v); done();
+  };
+}
+
+function flora() {
+  const pos = [[-7,3],[76,1],[-10,20],[84,19],[36,-5],[-8,78],[78,76],[16,89],[55,91],[88,60],[-11,58]];
+  return `<div class="flora">` + pos.map(([x, y], i) => {
+    const size = 75 + (i * 37) % 60, c = ["#ff9dbb","#ffc8a8","#d9a6ff","#ff6f9c","#fff0f4"][i % 5];
+    let p = "";
+    for (let k = 0; k < 8; k++) p += `<ellipse cx="50" cy="26" rx="13" ry="25" fill="${c}" stroke="#fff6" transform="rotate(${k*45} 50 50)"/>`;
+    return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" style="left:${x}%;top:${y}%;animation-delay:-${i*.7}s">${p}<circle cx="50" cy="50" r="12" fill="#ffd36e"/></svg>`;
+  }).join("") + `</div>`;
+}
+
+function intro() {
+  const s = show(`<h1>С добрым утром 😘</h1><p>Я тут для тебя приготовил небольшой подарок</p><button class="main">Если готова, нажимай</button>`, { photo: "1.jpg", cls: "end" });
+  s.querySelector("button").onclick = () => { buzz(); hearts(14); q1(); };
+}
+function q1() {
+  ask("Выспалась?", ["Конечно выспалась", "Что-то не очень себя чувствую", "Хочется ещё спать"], n => {
+    if (n === 0) q2();
+    else pop(n === 1 ? "Надеюсь, хоть чуть-чуть подниму тебе настроение" : "Ну конечно, твоя красота забирает много энергии", q2);
+  }, { photo: "2.jpg" });
+}
+function q2() {
+  ask("Представь, что мы сейчас вместе. Что бы выбрала?", ["Прогулку вдвоём", "Уютное кафе и разговоры", "Смотреть на звёзды", "Чтобы этот момент длился подольше"], q3, { extra: flora() });
+}
+function q3() { write("Что делает тебя по-настоящему счастливой?", "3.jpg", () => pop("Интересно 🤔", q4)); }
+function q4() { write("Какой день из твоей жизни ты бы прожила ещё раз?", "4.jpg", heart); }
+function heart() {
+  const s = show(`<div class="heart">❤️</div><button class="main" style="max-width:200px">Финал</button>`, { photo: "5.jpg", cls: "dim" });
+  hearts(24);
+  s.querySelector("button").onclick = () => { buzz(); final(); };
+}
+function final() {
+  let petals = "";
+  [[9,100,42,"#ffa9c4"],[8,80,36,"#ff7aa5"],[7,59,30,"#ee4a80"],[5,39,22,"#c81f63"]].forEach(([n, l, w, c], k) => {
+    for (let j = 0; j < n; j++)
+      petals += `<g transform="translate(150 130) rotate(${j*360/n + k*23})"><path class="grow" style="animation-delay:${2.7 + k*.55 + j*.06}s" d="M0 0C${-w} ${-l*.25} ${-w} ${-l*1.08} 0 ${-l*.9}C${w} ${-l*1.08} ${w} ${-l*.25} 0 0Z" fill="${c}" stroke="#ffe0ea" stroke-width="1.2"/></g>`;
+  });
+  const leaf = (x, y, a, d) => `<g transform="translate(${x} ${y}) rotate(${a})"><g class="grow" style="animation-delay:${d}s"><path d="M0 0C20-32 62-34 90-4C62 20 20 20 0 0Z" fill="#4f9d5d"/><path d="M0 0Q42-6 80-4" fill="none" stroke="#a8e0ae" stroke-width="1.5"/></g></g>`;
+  show(`<svg class="flower" viewBox="0 0 300 360">
+<path class="stem" pathLength="1" d="M150 360C118 300 188 232 150 130"/>
+${leaf(146, 292, -155, 1.5)}${leaf(157, 232, -28, 2)}${petals}
+<g transform="translate(150 130)"><circle class="grow" style="animation-delay:5s" r="13" fill="#ffd36e"/></g></svg>
+<h1 class="late" style="animation-delay:5.3s">Кариша ❤️</h1>
+<p class="late" style="animation-delay:6.3s">Этот маленький цветочек для тебя. Пусть сегодня у тебя будет много поводов улыбаться, ведь твоя улыбка действительно заслуживает отдельного внимания.</p>
+<h1 class="late" style="animation-delay:8.5s;font-size:31px;color:#ffb3c9">Доброе утро, красавица! 😘</h1>`, { cls: "fin" });
+  setTimeout(() => hearts(30), 5200);
+}
+
+for (let i = 0; i < 16; i++) {
+  const p = document.createElement("i");
+  p.className = "petal";
+  p.style.cssText = `left:${Math.random()*100}%;animation-duration:${7+Math.random()*8}s;animation-delay:-${Math.random()*12}s`;
+  document.body.append(p);
+}
+intro();
+</script>
+</body>
+</html>
